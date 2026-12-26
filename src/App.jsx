@@ -1,122 +1,189 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [paginaAtiva, setPaginaAtiva] = useState("Painel");
+  const [projetos, setProjetos] = useState([]);
+  const [nome, setNome] = useState("");
+  const [descricao, setDescricao] = useState("");
+
+  function renderizarPagina() {
+    if (paginaAtiva === "Painel") {
+      return (
+        <>
+          <h2>Painel</h2>
+
+          <section>
+            <h3>Visão geral</h3>
+
+            <div className="dashboard-cards">
+              <article>
+                <h3>Projetos</h3>
+                <p className="quantidade">08</p>
+                <p>Projetos cadastrados</p>
+              </article>
+              <article>
+                <h3>Tarefas</h3>
+                <p className="quantidade">24</p>
+                <p>Tarefas cadastradas</p>
+              </article>
+              <article>
+                <h3>Em andamento</h3>
+                <p className="quantidade">06</p>
+                <p>Tarefas em execução</p>
+              </article>
+              <article>
+                <h3>Concluídas</h3>
+                <p className="quantidade">18</p>
+                <p>Tarefas finalizadas</p>
+              </article>
+            </div>
+          </section>
+        </>
+      );
+    } else if (paginaAtiva === "Projetos") {
+      return (
+        <>
+          <h2>Projetos</h2>
+
+          <div className="formulario-projetos">
+            <form onSubmit={cadastrarProjeto}>
+              <label htmlFor="nome">Nome do projeto</label>
+              <input
+                type="text"
+                id="nome"
+                placeholder="Digite o nome do projeto"
+                value={nome}
+                onChange={(evento) => setNome(evento.target.value)}
+              />
+
+              <label htmlFor="descricao">Descrição</label>
+              <input
+                type="text"
+                id="descricao"
+                placeholder="Digite a descrição do projeto"
+                value={descricao}
+                onChange={(evento) => setDescricao(evento.target.value)}
+              />
+              <button type="submit">Cadastrar projeto</button>
+            </form>
+          </div>
+
+          <div>
+            {projetos.map((projeto, indice) => (
+              <article key={projeto.id}>
+                <h3>Projeto {indice + 1}</h3>
+                <p>Identificador: {projeto.id}</p>
+                <p>Nome: {projeto.nome || "Não informado"}</p>
+                <p>Descrição: {projeto.descricao || "Não informado"}</p>
+                <p>Status: {projeto.status || "Não definido"}</p>
+              </article>
+            ))}
+          </div>
+          <p>Quantidade de projetos: {projetos.length}</p>
+        </>
+      );
+    } else if (paginaAtiva === "Tarefas") {
+    } else if (paginaAtiva === "Configurações") {
+    }
+
+    return <h2>Página em desenvolvimento</h2>;
+  }
+
+  function identificadorAleatorio() {
+    const identificador = Math.random() + new Date().getTime();
+    return identificador;
+  }
+
+  function cadastrarProjeto(evento) {
+    evento.preventDefault();
+
+    const nomeLimpo = nome.trim().toLowerCase();
+    const nomeIgual = projetos.some(
+      (projeto) => projeto.nome.toLowerCase() === nomeLimpo,
+    );
+
+    const descricaoLimpa = descricao.trim();
+
+    if (nomeLimpo === "" || nomeIgual || descricaoLimpa === "") {
+      return;
+    }
+
+    const novoProjeto = {
+      id: identificadorAleatorio(),
+      nome: nome.trim(),
+      descricao: descricao.trim(),
+      status: "",
+      prioridade: "",
+      dataInicio: "",
+      prazo: "",
+    };
+
+    setProjetos((anterior) => [...anterior, novoProjeto]);
+    setNome("");
+    setDescricao("");
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <header className="cabecalho">
+        <h1>Project Manager</h1>
+      </header>
 
-      <div className="ticks"></div>
+      <div className="layout">
+        <aside className="barra-lateral">
+          <nav>
+            <ul>
+              <li>
+                <a
+                  href="#"
+                  onClick={() => setPaginaAtiva("Painel")}
+                  className={paginaAtiva === "Painel" ? "ativo" : ""}
+                  aria-current={paginaAtiva === "Painel" ? "page" : undefined}
+                >
+                  Painel
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  onClick={() => setPaginaAtiva("Projetos")}
+                  className={paginaAtiva === "Projetos" ? "ativo" : ""}
+                  aria-current={paginaAtiva === "Projetos" ? "page" : undefined}
+                >
+                  Projetos
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  onClick={() => setPaginaAtiva("Tarefas")}
+                  className={paginaAtiva === "Tarefas" ? "ativo" : ""}
+                  aria-current={paginaAtiva === "Tarefas" ? "page" : undefined}
+                >
+                  Tarefas
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  onClick={() => setPaginaAtiva("Configurações")}
+                  className={paginaAtiva === "Configurações" ? "ativo" : ""}
+                  aria-current={
+                    paginaAtiva === "Configurações" ? "page" : undefined
+                  }
+                >
+                  Configurações
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </aside>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        <main className="conteudo-principal">{renderizarPagina()}</main>
+      </div>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
